@@ -31,7 +31,7 @@ pub fn check(client: &Client, project: &Project, old: &Artifact, new: &Artifact,
     found
 }
 
-fn history(project: &Project, new: &Artifact, now: i64) -> Vec<Finding> {
+pub fn history(project: &Project, new: &Artifact, now: i64) -> Vec<Finding> {
     let mut found = Vec::new();
     if new.yanked {
         found.push(finding(Level::Warning, "The author has withdrawn this version.".into()));

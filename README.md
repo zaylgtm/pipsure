@@ -82,7 +82,8 @@ Your settings aren't changed.
 
 - Dangerous-looking changes.
 - Smaller changes, if the release is under a week old. For older ones you get a short note.
-- A release under a week old with nothing to compare it with.
+- A release under a week old with nothing to compare it with. Older ones are still checked by
+  themselves, for things ordinary packages hardly ever do.
 - A package where the check couldn't finish.
 
 You're warned about these, and they're stopped if blocking is on.
@@ -99,6 +100,7 @@ A release is only compared with one that has been out for at least a week.
     pipsure check <package> <new>       a version against the one before it
     pipsure check <package> <old> <new> any two versions
     pipsure check --files <old> <new>   two .whl or .tar.gz files, no internet
+    pipsure check --files <file>        one file by itself
 
     --json         output for scripts and AI agents
     --max-mb <n>   largest single file to download (default 1000)
@@ -116,16 +118,17 @@ is sent.
 ## Limits
 
 "Nothing suspicious found" doesn't mean safe. Someone who knows the rules can write code
-that gets around them.
+that gets around them. The [benchmark](https://github.com/zaylgtm/pipsure/tree/main/benchmark)
+shows how it does on real malware, including what it missed.
 
 What it can't see:
 
 - What compiled files (.so, .pyd, .dll) do. It tells you when they change.
-- Problems in a package's first version, or ones that were already in the old version.
+- Problems that were already in the old version. With no old version at all, it catches much less.
 - Files for other platforms. It checks the one you're installing.
 - Whether PyPI's build proof is signed correctly. It trusts what PyPI says.
-- Code in files it doesn't read, such as templates, settings files and archives, or in a web page
-  it downloads later.
+- Code in files it doesn't read, such as templates and settings files, very large archives and AI
+  models, or in a web page it downloads later.
 - Code that only looks wrong when you follow it through several files or several versions.
 - A new use of something the package could already do, like one more program it starts.
 

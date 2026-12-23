@@ -11,6 +11,8 @@ pub const DOWNLOADS: &str = "New code downloads more code from the internet and 
 pub const DATA_FILE: &str = "New code runs code that is hidden in a data file.";
 pub const PIECES: &str = "New code spells out a command in pieces, which hides what it does.";
 pub const COMMAND: &str = "New code starts a disguised command.";
+pub const PICKLE: &str = "New code comes with a data file that runs commands when it's loaded.";
+pub const UNCLEAR: &str = "New code reads a file and runs it as code, and it isn't clear which file.";
 pub const LOOKUPS: &str = "New code hides data inside web address lookups.";
 
 const HIDE: u16 = 1;
@@ -24,6 +26,13 @@ const NUMBERS: u16 = 128;
 // a data file's name, and what was read from it
 const DATA: u16 = 256;
 const FILE: u16 = 512;
+// a Python file's name, and anything read from any file
+const PYTHON: u16 = 1024;
+const OPENED: u16 = 2048;
+// went through base64 or the like, which is a stronger sign than HIDE
+const DECODED: u16 = 4096;
+// these belong to the place a name was last set
+const PLACED: u16 = DATA | FILE | PYTHON | OPENED;
 
 // Python itself refuses more than this
 const MAX_BRACKETS: usize = 200;
@@ -203,6 +212,19 @@ impl<'a> Reader<'a> {
             if let Some(module) = self.text_at(at) {
                 return with_rest(module, self.end_of(next), t[at].split);
             }
+        } else if (full == "eval" || full == "builtins.eval") && op(t, next, '(') && op(t, next + 2, ')') {
+            // eval('exec') is exec
+            let is_name = |s: &&str| s.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_') && s.chars().all(|c| c.is_ascii_alphanumeric() || "_.".contains(c));
+            if let Some(name) = string(t, next + 1).filter(is_name) {
+                let (first, rest) = name.split_once('.').map_or((name, String::new()), |(first, rest)| (first, format!(".{rest}")));
+                let real = format!("{}{rest}", self.aliases.get(first).map_or(first, String::as_str));
+                let open = next + 3;
+                // eval('__import__')('os')
+                if let (true, true, Some(module)) = (is_importer(&real), op(t, open, '('), self.text_at(open + 1)) {
+                    return with_rest(module, self.end_of(open), t[open + 1].split);
+                }
+                return with_rest(&real, next + 2, t[next + 1].split);
+            }
         } else if full == "sys.modules" && op(t, next, '[') && op(t, next + 2, ']') {
             if let Some(module) = self.text_at(next + 1) {
                 return with_rest(module, next + 2, t[next + 1].split);
@@ -245,7 +267,7 @@ impl<'a> Reader<'a> {
             let Some(mark) = self.marks.get(key) else { return 0 };
             let before = mark.files.partition_point(|(place, _)| *place < at);
             let files = before.checked_sub(1).map_or(mark.all, |last| mark.files[last].1);
-            mark.all & !(DATA | FILE) | files & (DATA | FILE)
+            mark.all & !PLACED | files & PLACED
         };
         let first = path.split('.').next().unwrap_or_default();
         self.worked(path.matches('.').count());
@@ -274,6 +296,8 @@ impl<'a> Reader<'a> {
                     }
                     if is_data_file(s) {
                         found |= DATA;
+                    } else if s.rsplit_once('.').is_some_and(|(_, ext)| CODE_FILES.contains(&ext)) {
+                        found |= PYTHON;
                     }
                     if words.len() + s.len() < MAX_COMMAND {
                         words.push_str(s);
@@ -287,8 +311,10 @@ impl<'a> Reader<'a> {
                     "hex" => found |= ENCODE,
                     "recv" => found |= RECV,
                     "getresponse" => found |= NET,
-                    "translate" | "to_bytes" | "from_bytes" | "__doc__" | "decompress" | "unhexlify" | "fromhex" | "b64decode" | "b32decode"
-                    | "b16decode" | "a85decode" | "b85decode" => found |= HIDE,
+                    "translate" | "to_bytes" | "from_bytes" | "__doc__" => found |= HIDE,
+                    "decompress" | "unhexlify" | "fromhex" | "b64decode" | "b32decode" | "b16decode" | "a85decode" | "b85decode" => {
+                        found |= HIDE | DECODED;
+                    }
                     "open" | "readframes" | "read_bytes" | "read_text" => opens = true,
                     "join" => joined = true,
                     _ => {}
@@ -313,7 +339,9 @@ impl<'a> Reader<'a> {
                         continue;
                     }
                     let (full, _, _) = self.call(i);
-                    if DECODE_CALLS.contains(&full.as_str()) || full == "marshal.loads" || full == "inspect.getdoc" {
+                    if DECODE_CALLS.contains(&full.as_str()) {
+                        found |= HIDE | DECODED;
+                    } else if full == "marshal.loads" || full == "inspect.getdoc" {
                         found |= HIDE;
                     } else if DOWNLOAD_CALLS.contains(&full.as_str()) {
                         found |= NET;
@@ -335,8 +363,11 @@ impl<'a> Reader<'a> {
         if (letters && mixes) || (each && (letters || mixes)) || (found & NUMBERS != 0 && (letters || bytes)) || (turned && joined) {
             found |= HIDE;
         }
-        if opens && found & DATA != 0 {
-            found |= FILE;
+        if opens {
+            found |= OPENED;
+            if found & DATA != 0 {
+                found |= FILE;
+            }
         }
         found | command(&words.to_ascii_lowercase(), found & LONG != 0)
     }
@@ -500,7 +531,7 @@ impl<'a> Reader<'a> {
         if grows && place > 0 {
             found |= mark.files[place - 1].1;
         }
-        let files = found & (DATA | FILE);
+        let files = found & PLACED;
         match mark.files.get_mut(place) {
             Some((p, old)) if *p == at => {
                 self.changed |= *old | files != *old;
@@ -570,7 +601,8 @@ impl<'a> Reader<'a> {
         }
         // run = exec
         let (full, next, _) = self.call(value);
-        let is_module = is_importer(&self.resolve(value).0);
+        let named = self.resolve(value).0;
+        let is_module = is_importer(&named) || is_importer(&full) || (named == "eval" && full != named);
         if next >= to && targets.len() == 1 && (is_module || called_kind(&full).is_some() || LOAD_CALLS.contains(&full.as_str())) {
             self.changed |= self.aliases.insert(targets[0].clone(), full).is_none();
         }
@@ -584,6 +616,9 @@ impl<'a> Reader<'a> {
 
     // __import__(b64decode(...)) only loads a module, but hides which one
     pub fn hides_module(&self, open: usize) -> bool {
+        if self.look(open + 1, self.end_of(open), false) & DECODED != 0 {
+            return true;
+        }
         (open + 1..self.end_of(open).min(self.t.len())).take_while(|_| !self.gave_up()).any(|i| {
             self.worked(1);
             name(self.t, i).is_some() && DECODE_CALLS.contains(&self.call(i).0.as_str())
@@ -622,6 +657,8 @@ impl<'a> Reader<'a> {
             LOOKUPS
         } else if starts && (has(SHELL) || (has(HIDE) && has(LONG))) {
             COMMAND
+        } else if runs && has(OPENED) && !has(PYTHON) {
+            UNCLEAR
         } else {
             return;
         };

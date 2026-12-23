@@ -1,0 +1,430 @@
+set,package,version,near-copy of an earlier sample,"0.1.0, against an empty package","0.1.1, against an empty package","0.1.1, by itself",reasons (by itself)
+"new, unseen",0wneg,0.9.0,,missed,missed,missed,
+"new, unseen",1337test,1,,look closer,look closer,missed,
+"new, unseen",PaypalOtpBypass,0.0.1,yes,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+"new, unseen",Roblox.-com,0.0.1,yes,missed,missed,missed,
+"new, unseen",advpruebitaa8,1.0.0,,look closer,look closer,missed,
+"new, unseen",affinequant,99.6,yes,look closer,look closer,missed,
+"new, unseen",aietelegram,0.3,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",airduq,1.0,yes,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",algokit-arc,10.0.1,yes,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",aliyun-ai-labs-snippets-sdk,1.0.0,,look closer,dangerous,dangerous,Its code comes with a data file that runs commands when it's loaded.
+"new, unseen",artifact-lab-3-package-1f7a39bc,0.1.1,,dangerous,dangerous,dangerous,The install script can use the internet. | Its code reads all your environment variables (often passwords and keys) and contacts a new web address.
+"new, unseen",asciidrawing,0.1.2,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",assaulthimars,1.3.5,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",atlasctf-21-prod-15,99.99.99,,look closer,look closer,missed,
+"new, unseen",atlassian-praz,99.0.0,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",automsg,0.0.1,yes,dangerous,dangerous,look closer,Code that runs when you import it can go online and start programs.
+"new, unseen",azure-eventhub-checkpointstoretable,9.9.9,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",bettercolor,3,,dangerous,dangerous,dangerous,"Its code unpacks hidden code and runs it. | Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+"new, unseen",bruts,1.0,yes,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",bytepilot,99.7,yes,look closer,look closer,missed,
+"new, unseen",cicd-ppe-redteam-test01,1.0.0,,look closer,look closer,missed,
+"new, unseen",cirtum,1.0,yes,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",cloudfix,1,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",colimer,1.0,yes,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",colotama,0.4.8,,look closer,look closer,missed,
+"new, unseen",cosmostroposphere,0.0.1,,look closer,look closer,missed,
+"new, unseen",crytic-compilers,0.3.7,,missed,missed,missed,
+"new, unseen",ctftestsowwy,0.1.1,,look closer,look closer,missed,
+"new, unseen",ctosec-appsec-wb-xray-adapters,0.1.2,,dangerous,dangerous,dangerous,Its code hides data inside web address lookups. | The install script can use the internet.
+"new, unseen",dasdhaiusd1212,1.0.117,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it.
+"new, unseen",dasdsajdjsadsad,2.0.0,yes,dangerous,dangerous,dangerous,"Its code unpacks hidden code and runs it. | Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does. | Its code unpacks a hidden block of data and can run it. Malware often does this."
+"new, unseen",databaselooks,0.0.4,,look closer,look closer,missed,
+"new, unseen",dependency-confusion123,1.0.4,yes,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",discrd,0.0.1,yes,missed,missed,missed,
+"new, unseen",displaydoc,1.0.0,yes,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+"new, unseen",easydicts,94.6,yes,look closer,look closer,missed,
+"new, unseen",embeds,0.0.1,,dangerous,dangerous,look closer,Code that runs when you import it can go online and start programs.
+"new, unseen",esqcpupipkill,9.35,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",esqgetultragui,5.56,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",esqhttppywinfo,8.86,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",esqinfostrosint,9.73,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",esqlibkillstr,10.27,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",esqmaskcpustring,10.12,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",esqpaypalpongcc,6.17,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",esqreultramask,6.89,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",esqvisavirtualencode,2.27,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",feenton,1.0,yes,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",groq-mcp,9.9.9,,look closer,look closer,missed,
+"new, unseen",hackerone-app-sdk,0.17.0,yes,missed,missed,missed,
+"new, unseen",imap-utisl,0.0.1,yes,missed,missed,missed,
+"new, unseen",importlib-resource,95.6,yes,look closer,look closer,missed,
+"new, unseen",juphelp,0.1.0,,look closer,look closer,missed,
+"new, unseen",just4testlm,0.9.3,,missed,missed,missed,
+"new, unseen",kera-preprocessing,94.6,yes,look closer,look closer,missed,
+"new, unseen",keyauthkey,0.0.1,yes,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+"new, unseen",libcckillhydra,8.76,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",libcontrolrehydra,8.33,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",libcvproofstr,2.8,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",libedgetstudy,5.70,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",libguicraftcandy,10.87,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",libide,0.1,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",libpingverrand,2.34,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",libpiposintmc,4.71,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",libpostpongmc,5.53,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",libpostpullpaypal,10.22,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",librandomintelgame,7.10,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",librandstringpull,3.76,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",libressl,1.5.0,yes,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",libstrproofurl,3.10,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",libvercpuvm,6.94,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",lightgmb,0.0.1,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",lightseeq,98.7,,look closer,look closer,missed,
+"new, unseen",lightsequ,99.7,yes,look closer,look closer,missed,
+"new, unseen",ligitkidss,1.0,yes,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",lindze,0.1,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",marinff-test,0.7,,look closer,look closer,missed,
+"new, unseen",mastowrapper,0.0.1,,look closer,look closer,missed,
+"new, unseen",matplotlib-flask,7.15.10,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+"new, unseen",matplotlib-requests,16.12.4,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+"new, unseen",mcp-transport-proto,9.9.9,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",midi-melody-extractions,94.6,yes,look closer,look closer,missed,
+"new, unseen",mumuplayer12,0.0.1,yes,dangerous,dangerous,look closer,Code that runs when you import it can go online and start programs.
+"new, unseen",mumuzi1,1.5,,look closer,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",mumuziyyds,1.2,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",myshellcode3,0.1.0,,look closer,look closer,missed,
+"new, unseen",neursts,92.6,yes,look closer,look closer,missed,
+"new, unseen",nifty-cli,100.0.0,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",nt4padyp3,0.0.2,,dangerous,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",numoy,0.0.1,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",oclip,92.6,yes,look closer,look closer,missed,
+"new, unseen",oe-extract-ids,1.5.0,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",open-clips-torch,95.6,yes,look closer,look closer,missed,
+"new, unseen",openfermionpyscaf,94.6,yes,look closer,look closer,missed,
+"new, unseen",openfermionpyscanf,94.6,yes,look closer,look closer,missed,
+"new, unseen",pendirequests,0.1.0,yes,dangerous,dangerous,dangerous,"Its code unpacks hidden code and runs it. | Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does. | Its code unpacks a hidden block of data and can run it. Malware often does this."
+"new, unseen",pepequests,0.0.2,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",perlreq,0.0.1,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",pip-cache-dir,1.0.0,yes,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",piphack,0.0.1,,dangerous,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs. | Its code can let someone else control your computer over the internet.
+"new, unseen",pluginlibrary,0.0.1,yes,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+"new, unseen",properxies,1,yes,dangerous,dangerous,dangerous,"Its code refers to your browser's saved passwords. | Its code uses look-alike letters in code, which can make it look different from what it does. | The install script can use the internet. | The install script can go online and start programs."
+"new, unseen",pussysus,0.0.1,yes,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+"new, unseen",py-infoliblgtb,1.39,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",py-killgetgrand,1.24,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",py-pingvisarandom,8.90,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",py-pynvidiasplit,6.8,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",py-pywvisahydra,2.86,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",py-strnvidiamine,6.62,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",py-verreplacesplit,6.63,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",py-virtualcontrolgame,6.43,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",pycryptro,0.0.1,,look closer,look closer,missed,
+"new, unseen",pygame-install,17.14.20,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+"new, unseen",pygame-print,15.0.6,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+"new, unseen",pyheul,1.0.2,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",pylibutil,0.9.3,,dangerous,dangerous,dangerous,"Its code unpacks hidden code and runs it. | Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+"new, unseen",pylint-py,15.0.3,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+"new, unseen",pymatcha,0.1,yes,look closer,look closer,missed,
+"new, unseen",pynalc,0.0.1,yes,missed,missed,missed,
+"new, unseen",pypackscraper,1.0.5,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",pypiion,0.1.1,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",python-rsyslog,1.0.0,yes,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",pywool,1.0.2,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it.
+"new, unseen",r4quests,0.0.1,,not tested,not tested,not tested,no package found in the sample
+"new, unseen",rawrequest,2.19,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",raydium-sdk,2.1.2,,not tested,not tested,not tested,no package found in the sample
+"new, unseen",req-matplotlib,11.2.18,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+"new, unseen",requesxt,1.0.0,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",requfsts,0.0.1,,look closer,look closer,missed,
+"new, unseen",reuquests,2.28.2,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it.
+"new, unseen",reverseshell,0.0.5,,look closer,look closer,missed,
+"new, unseen",rl-vm-scheduling,93.6,yes,look closer,look closer,missed,
+"new, unseen",robloxpinreaderr,0.0.1,yes,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+"new, unseen",s3transfer-sl,0.12.2,,dangerous,dangerous,dangerous,The install script can use the internet. | Its code reads all your environment variables (often passwords and keys) and contacts a new web address.
+"new, unseen",safecheckit,1.0.0,,look closer,look closer,missed,
+"new, unseen",salamus1,0.0.1,,missed,missed,missed,
+"new, unseen",salamus2y,0.0.1,yes,missed,missed,missed,
+"new, unseen",salamus7,0.0.1,,missed,missed,missed,
+"new, unseen",salamus8,0.0.1,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",scavenger-py,1.0.2,yes,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",selfccurlpong,2.51,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfccvirtualgame,6.70,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfcpuintsplit,7.25,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfcvcvsuper,8.79,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfcvpaypalram,3.44,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfguiurlpush,4.72,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfinfopaypalad,6.60,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selflibmineload,5.34,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfloadcvencode,9.93,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfosintsplithydra,9.76,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfpippongpip,1.45,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfpostmcintel,10.27,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfultraintelvisa,8.88,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfverccint,1.92,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfverpushget,6.79,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",selfvisapaypalmine,3.5,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",sfnt2woff-zopfli,17.0.0,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",shadokv,912.6,yes,look closer,look closer,missed,
+"new, unseen",shadowkw,912.6,yes,look closer,look closer,missed,
+"new, unseen",shellapp,0.1.0,,look closer,look closer,missed,
+"new, unseen",sintaxisoyyo,0.8,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | The install script can use the internet.
+"new, unseen",sluheczo,0.0.1,yes,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+"new, unseen",spammingsynonym,3.0.1,,look closer,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",speech-dtw,0.1.1,,look closer,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",spyware,1.0.5,,look closer,look closer,missed,
+"new, unseen",support-hub,0.8,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",swapmempool,1.0.8,,look closer,look closer,missed,
+"new, unseen",synthetictest,0.0.1,,look closer,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",telstra,2.0.1,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+"new, unseen",testousmanemall,1.0.0,,look closer,look closer,missed,
+"new, unseen",testpipxyz3,1.0.0,,look closer,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",thisismytestnouser,1.0.0,,look closer,look closer,missed,
+"new, unseen",tiny43,1.0.0,,look closer,look closer,missed,
+"new, unseen",tls-python,1.0,yes,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | The install script can use the internet. | The install script can go online and start programs.
+"new, unseen",tpcpustrvm,5.61,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",tpcvurlpong,7.17,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",tpgrandvmpaypal,4.10,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",tpguigrandreplace,5.95,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",tprandompullpull,8.26,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",tprepaypalpull,6.49,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",tpreurlultra,5.84,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",tpstrmcint,6.38,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",tpverencodeinfo,3.55,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",tpvirtualcontrolmc,2.74,yes,dangerous,dangerous,dangerous,Its code starts a disguised command.
+"new, unseen",uidesign,0.0.1,,dangerous,dangerous,look closer,Code that runs when you import it can go online and start programs.
+"new, unseen",ulrlib3,0.0.1,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",ultraobfuscator,1.0.0,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it.
+"new, unseen",uuss,912.6,yes,look closer,look closer,missed,
+"new, unseen",v2xlm-gml,99.7,yes,look closer,look closer,missed,
+"new, unseen",voto3,0.3.0,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",web3x,0.1,yes,missed,missed,missed,
+"new, unseen",website-scanner,1.0.0,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",weecoder,1.1.0,,dangerous,dangerous,dangerous,"Its code unpacks hidden code and runs it. | Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+"new, unseen",wxpayproto,1.3.1,,look closer,look closer,dangerous,The install script can use the internet.
+"new, unseen",xolobgcbdndabm,0.0.1,yes,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"new, unseen",xolocyawkmylds,0.0.1,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+"new, unseen",xolofucxlcmyke,0.0.1,,missed,missed,missed,
+"new, unseen",xolopwjaansvnd,0.0.1,yes,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+"new, unseen",xoloytubfihhsa,0.0.1,yes,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+"new, unseen",yohewoasaw,0.0.1,yes,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+"new, unseen",zorosnitro,1.0,yes,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,adandu,92.6,,look closer,look closer,missed,
+earlier 200,aeodata,0.4,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,ailzyn1tr0,1.0,,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,aliyun-ai-labs-sdk,1.0.0,,missed,missed,missed,
+earlier 200,artifact-lab-3-package,0.1.2,,dangerous,dangerous,dangerous,The install script can use the internet. | Its code reads all your environment variables (often passwords and keys) and contacts a new web address.
+earlier 200,artifact-lab-3-package-a18ff5d9,1.1.5,,dangerous,dangerous,dangerous,The install script can use the internet. | Its code reads all your environment variables (often passwords and keys) and contacts a new web address.
+earlier 200,asycn,0.0.1,,missed,missed,missed,
+earlier 200,atlasctf-21-prod-04,99.99.99.1,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,atlasctf-21-prod-14,99.99.99.1,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,binol,1.0,,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,blazeted,1.0,,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,boogishell3,0.1.0,,look closer,look closer,missed,
+earlier 200,bytedsp,912.6,,look closer,look closer,missed,
+earlier 200,byteff,912.6,,look closer,look closer,missed,
+earlier 200,bytep,99.7,,look closer,look closer,missed,
+earlier 200,chimera-sandbox-extensions,0.1.42,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it.
+earlier 200,cloud-client,1.34,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,colorsapi,0.0.1,,look closer,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs.
+earlier 200,colorstyle,1.0,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,confluent-docker-utils,0.0.89,,look closer,look closer,missed,
+earlier 200,crypto-pygame,10.14.7,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+earlier 200,cryptograohy,0.7.1,,missed,missed,missed,
+earlier 200,databasetrace,0.0.6,,look closer,look closer,missed,
+earlier 200,decompopt,912.6,,look closer,look closer,missed,
+earlier 200,defi-risk-scanner,0.1.0,,dangerous,dangerous,look closer,Code that runs when you import it can go online and start programs.
+earlier 200,dependency-conf,0.0.1,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,derkpy,0.0.1,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,dhawnz,1.0,,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,discord-manager,1.0,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,django-pyyaml,20.17.15,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+earlier 200,dpy-bot,1.0,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,dreamfusion,9.6,,look closer,look closer,missed,
+earlier 200,emumonitor,912.6,,look closer,look closer,missed,
+earlier 200,esqcandyosintcandy,1.61,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,esqccpullvirtual,5.37,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,esqcvvermask,10.54,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,esqguipippost,2.7,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,esqguiproofad,6.36,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,esqlibcpucc,9.61,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,esqstudyedgrand,10.14,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,esqstudyrepull,2.77,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,esqvisaverload,3.62,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,estimating,0.0.1,,look closer,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs.
+earlier 200,farking,1,,dangerous,dangerous,dangerous,"Its code unpacks hidden code and runs it. | Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,fast-httpx,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,ferns,1.0,,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,fidnffvvbfhghghhhh,1,,look closer,look closer,missed,
+earlier 200,fjkslfjsdgbjkbnjfdkq,1.1.1,,look closer,look closer,missed,
+earlier 200,flophttp,2.3.5,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,forgepys,1.0.3,,dangerous,dangerous,dangerous,"Its code unpacks hidden code and runs it. | Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does. | Its code unpacks a hidden block of data and can run it. Malware often does this."
+earlier 200,fxzontop,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,genz-translator,9032.0.1,,dangerous,dangerous,look closer,Code that runs when you import it can go online and start programs.
+earlier 200,gradio-videotimeline,0.0.0,,missed,missed,missed,
+earlier 200,haaahhaha,0.1,,look closer,look closer,missed,
+earlier 200,habibisus,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,hakepip,0.1.1,,look closer,look closer,missed,
+earlier 200,hooktest2,0.1.1,,look closer,look closer,missed,
+earlier 200,httpsmovements,1.3.5,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,imad213,1.0.0,,look closer,look closer,missed,
+earlier 200,imagedream,912.6,,look closer,look closer,missed,
+earlier 200,imagedreamfusion,9.6,,look closer,look closer,missed,
+earlier 200,importlibs-resources,95.6,,look closer,look closer,missed,
+earlier 200,instacart-roulette-daemon-client,10.0.999,,missed,missed,missed,
+earlier 200,instructnerf2nerf,9.6,,look closer,look closer,missed,
+earlier 200,invokehttp,2.5.5,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,keras-arg,19.14.9,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+earlier 200,keystackutilities,99.99.1,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+earlier 200,lab-3-package-438d82fc,0.1.1,,dangerous,dangerous,dangerous,The install script can use the internet. | Its code reads all your environment variables (often passwords and keys) and contacts a new web address.
+earlier 200,lapnet,99.6,,look closer,look closer,missed,
+earlier 200,ld-impl-linux,64,,look closer,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs.
+earlier 200,libcraftlgtbload,1.62,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libencodepypost,8.42,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libhydraedstudy,6.31,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libintcpusplit,3.42,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libintelkillvm,8.47,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libmclibed,5.84,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libosintliblgtb,5.94,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libpipcvpip,3.20,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libpipkillre,4.35,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libpywreproof,9.96,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,librandomintelkill,5.64,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,liburlstringping,3.86,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libvisapullpaypal,6.89,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,libvisasupergrand,6.90,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,lowui,0.0.1,,dangerous,dangerous,look closer,Code that runs when you import it can go online and start programs.
+earlier 200,mianprojekt,0.0.1,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,mianprojlol,0.0.1,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,mjrl,1.0.0,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,modeflow,0.1.0,,dangerous,dangerous,look closer,Code that runs when you import it can go online and start programs.
+earlier 200,mordving,1.0.0,,dangerous,dangerous,dangerous,Its code starts a disguised command. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,mqbench,94.6,,look closer,look closer,missed,
+earlier 200,msfpath,0.0.1,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,mtvqa,912.6,,look closer,look closer,missed,
+earlier 200,much-needed-python-package,0.1,,dangerous,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs. | Its code can let someone else control your computer over the internet.
+earlier 200,mysqlloadup,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,neverinstallme,0.1.5,,missed,missed,missed,
+earlier 200,nezur,0.1,,look closer,look closer,missed,
+earlier 200,nurset,99.7,,look closer,look closer,missed,
+earlier 200,oclips,93.6,,look closer,look closer,missed,
+earlier 200,onyxproxy,1,,dangerous,dangerous,dangerous,"Its code refers to your browser's saved passwords. | Its code uses look-alike letters in code, which can make it look different from what it does. | The install script can use the internet. | The install script can go online and start programs."
+earlier 200,osopackagepy,10.0.0,,look closer,look closer,missed,
+earlier 200,pandasprox,1.0.1,,look closer,look closer,missed,
+earlier 200,peloton-client123,0.8.10,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,piano-transcription,912.6,,look closer,look closer,missed,
+earlier 200,poiqweconnector,0.0.5,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs. | Its code can let someone else control your computer over the internet. | Its code can let someone else control your computer over the internet.
+earlier 200,prometheus-api-metrics,1.0.0,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,proxier-api,0.0.1,,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,pxz,1.1.4,,missed,missed,missed,
+earlier 200,py-getcvad,4.15,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,py-hydracontrolget,9.17,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,py-mcultracraft,10.87,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,py-pingloadcontrol,4.73,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,py-pywposthacked,7.61,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,py-randcpustr,5.42,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,py-studyvmpyw,3.77,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,py-urlmcvisa,6.10,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,pycapmonsterfree,1.0,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,pycaptchapass,1.0,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,pycordapi,0.1,,look closer,look closer,missed,
+earlier 200,pycryptoconf,1.0.6,,dangerous,dangerous,dangerous,"Its code uses too many f-strings inside each other, which can make it look different from what it does."
+earlier 200,pyevasive,0.0.1,,look closer,look closer,missed,
+earlier 200,pyfastdownload,1.0.0,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it.
+earlier 200,pylint-sys,8.15.6,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+earlier 200,pypaquets,1.0.1,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it.
+earlier 200,pyporoxy,1.0,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,pyprotectfile,1.0.2,,dangerous,dangerous,dangerous,"Its code unpacks hidden code and runs it. | Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,pytkit,0.0.1,,dangerous,dangerous,look closer,Code that runs when you import it can go online and start programs.
+earlier 200,pytorch-lighting,95.6,,look closer,look closer,missed,
+earlier 200,qsteemp,0.5,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,quixstreaming,1.5.0,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,raydium,2.1.2,,not tested,not tested,not tested,no package found in the sample
+earlier 200,raylinks,92.6,,look closer,look closer,missed,
+earlier 200,reqtik,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,res-adapter,912.6,,look closer,look closer,missed,
+earlier 200,ritch,1.0.0,,look closer,look closer,missed,
+earlier 200,roblox-com,0.0.1,,missed,missed,missed,
+earlier 200,roblox-py1000,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,robloxlogger,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,sagetestseven,0.0.1,,look closer,look closer,missed,
+earlier 200,sagetestthree,0.0.1,,look closer,look closer,missed,
+earlier 200,salamus5,0.0.1,,missed,missed,missed,
+earlier 200,seabonr,0.1,,look closer,look closer,missed,
+earlier 200,security-util,0.0.3,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,selenim,0.0.1,,missed,missed,missed,
+earlier 200,selfcandystudystudy,9.14,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfccreplacever,10.48,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfcvedpep,3.25,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfhackedrandomstudy,5.55,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfhttpmcpush,6.76,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfhydrastudycc,2.15,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selflgtbcontrolpyw,3.27,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfpongencodeintel,3.95,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfproofkillcraft,5.31,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfpywkillgui,4.33,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfstudytoolrandom,5.12,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfvirtualreosint,3.13,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,selfvisarandompush,8.69,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,setnetwork,0.3,,not tested,not tested,not tested,no package found in the sample
+earlier 200,shaderz,0.0.1,,look closer,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs.
+earlier 200,shenghuo2-getshell,0.0.1,,dangerous,dangerous,dangerous,The install script can use the internet. | The install script can go online and start programs. | Its code can let someone else control your computer over the internet.
+earlier 200,shermed,1.0,,dangerous,dangerous,dangerous,Its code refers to your browser's saved passwords. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,sklearns,0.3,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,some-random-package-33,2.3.100,,look closer,look closer,missed,
+earlier 200,sqlalchemy-requests,7.1.1,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | The install script can use the internet.
+earlier 200,stillrequestsa,0.0.2,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,tchap-bot,199.0.99,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+earlier 200,testingbrooasqa,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,testingijijwdaijdwa,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,textmesh,9.6,,look closer,look closer,missed,
+earlier 200,tlask,3.1.3,,look closer,look closer,missed,
+earlier 200,tlsproxies,1.0,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,torhc,0.1,,look closer,look closer,missed,
+earlier 200,tpccintelcontrol,7.28,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tpedstrproof,5.69,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tpgrandencodegui,10.39,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tpgrandencodever,7.82,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tpguiosintre,2.49,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tpintgamevirtual,6.13,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tpkillcandykill,8.10,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tpmcverhacked,4.35,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tposinthackedstring,7.57,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tppongvisapip,5.75,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tppyrandomed,4.33,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tppywpostram,6.74,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tpramtoolpong,10.48,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tpstrpeplgtb,2.63,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,tpstrsplitvirtual,9.24,,dangerous,dangerous,dangerous,Its code starts a disguised command.
+earlier 200,ttat-api-test,0.2.0,,look closer,look closer,missed,
+earlier 200,ulibasset,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,urlllib,0.1,,look closer,look closer,missed,
+earlier 200,useragentclient,1.0,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | The install script can use the internet. | The install script can go online and start programs.
+earlier 200,utilhttp,2.3.5,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,v2mlx-gml,99.7,,look closer,look closer,missed,
+earlier 200,vision-service-python-client-internal,0.0.1,,look closer,look closer,dangerous,The install script can use the internet.
+earlier 200,wadokwaokda,0.0.1,,missed,dangerous,dangerous,"Its code uses names that can't be told apart, like ____ and _____, which can make it look different from what it does."
+earlier 200,xoloaghvurilnh,0.0.1,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,xoloarmmonwkmr,0.0.1,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+earlier 200,xoloctwuaywkna,0.0.1,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+earlier 200,xoloxrxcxfywtm,0.0.1,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+earlier 200,youreallydontwantthispackage2131,1.0.1,,look closer,look closer,missed,
+"hijacked, against its older version",durabletask,1.4.1,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+"hijacked, against its older version",durabletask,1.4.2,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+"hijacked, against its older version",durabletask,1.4.3,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs. | Code that runs when you import it can go online and start programs. | Code that runs when you import it can go online and start programs. | Code that runs when you import it can go online and start programs.
+"hijacked, against its older version",elementary-data,0.23.3,,dangerous,dangerous,dangerous,"Its code runs every time Python starts, even if you never use this package. | Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this."
+"hijacked, against its older version",embiggen,0.11.97,,not tested,not tested,not tested,no clean older version left
+"hijacked, against its older version",gpsea,0.9.14,,dangerous,dangerous,look closer,"Its code runs every time Python starts, even if you never use this package."
+"hijacked, against its older version",guardrails-ai,0.10.1,,dangerous,dangerous,dangerous,Code that runs when you import it can go online and start programs.
+"hijacked, against its older version",lightning,2.6.2,,look closer,look closer,missed,
+"hijacked, against its older version",lightning,2.6.3,,look closer,look closer,missed,
+"hijacked, against its older version",litellm,1.82.7,,dangerous,dangerous,dangerous,Its code unpacks a hidden block of data and can run it. Malware often does this. | Its code reads all your environment variables (often passwords and keys) and contacts a new web address.
+"hijacked, against its older version",litellm,1.82.8,,dangerous,dangerous,dangerous,"Its code runs every time Python starts, even if you never use this package. | Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this. | Its code unpacks a hidden block of data and can run it. Malware often does this. | Its code unpacks a hidden block of data and can run it. Malware often does this. | Its code reads all your environment variables (often passwords and keys) and contacts a new web address. | Its code reads all your environment variables (often passwords and keys) and contacts a new web address."
+"hijacked, against its older version",memoryos,2.0.34,,look closer,look closer,missed,
+"hijacked, against its older version",mflux-streamlit,0.0.3,,dangerous,dangerous,look closer,"Its code runs every time Python starts, even if you never use this package."
+"hijacked, against its older version",mflux-streamlit,0.0.4,,dangerous,dangerous,look closer,"Its code runs every time Python starts, even if you never use this package."
+"hijacked, against its older version",mistralai,2.4.6,,dangerous,dangerous,look closer,Code that runs when you import it can go online and start programs.
+"hijacked, against its older version",nhmpy,2.4.7,,not tested,not tested,not tested,no clean older version left
+"hijacked, against its older version",num2words,0.5.15,,dangerous,dangerous,dangerous,"Its code uses too many brackets inside each other, which can make it look different from what it does. | It hides a program or code behind a file that claims to be something else."
+"hijacked, against its older version",num2words,0.5.16,,dangerous,dangerous,dangerous,"Its code uses too many brackets inside each other, which can make it look different from what it does. | It hides a program or code behind a file that claims to be something else."
+"hijacked, against its older version",ppkt2synergy,0.1.1,,dangerous,dangerous,look closer,"Its code runs every time Python starts, even if you never use this package."
+"hijacked, against its older version",pyphetools,0.9.120,,dangerous,dangerous,look closer,"Its code runs every time Python starts, even if you never use this package."
+"hijacked, against its older version",telnyx,4.87.1,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"hijacked, against its older version",telnyx,4.87.2,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"hijacked, against its older version",ultralytics,8.3.41,,look closer,look closer,dangerous,Its code downloads more code from the internet and runs it. | Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | Code that runs when you import it can go online and start programs.
+"hijacked, against its older version",ultralytics,8.3.42,,look closer,look closer,dangerous,Its code downloads more code from the internet and runs it. | Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | Code that runs when you import it can go online and start programs.
+"hijacked, against its older version",ultralytics,8.3.45,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | Code that runs when you import it can go online and start programs. | Code that runs when you import it can go online and start programs.
+"hijacked, against its older version",ultralytics,8.3.46,,dangerous,dangerous,dangerous,Its code downloads more code from the internet and runs it. | Its code unpacks hidden code and runs it. | Code that runs when you import it can go online and start programs. | Code that runs when you import it can go online and start programs. | Code that runs when you import it can go online and start programs.
+"hijacked, against its older version",xinference,2.6.0,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"hijacked, against its older version",xinference,2.6.1,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.
+"hijacked, against its older version",xinference,2.6.2,,dangerous,dangerous,dangerous,Its code unpacks hidden code and runs it. | Its code unpacks a hidden block of data and can run it. Malware often does this.

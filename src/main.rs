@@ -45,6 +45,7 @@ COMPARE VERSIONS
   pipsure check <package> <new>       a version against the one before it
   pipsure check <package> <old> <new> any two versions
   pipsure check --files <old> <new>   two .whl or .tar.gz files you already have (no internet)
+  A package with no earlier version, or a single file, is checked by itself.
 
 OPTIONS FOR CHECK
   --json         output for scripts and AI agents
@@ -166,11 +167,15 @@ fn parse(raw: Vec<String>) -> Result<Args, String> {
 fn run(args: &Args) -> Result<Outcome, String> {
     let words: Vec<&str> = args.words.iter().map(String::as_str).collect();
     if args.files {
-        let [old, new] = words[..] else { return Err("--files needs exactly two files".into()) };
         let read = |path: &str| -> Result<Summary, String> {
             let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
             package::summarize(path, &bytes)
         };
+        if let [only] = words[..] {
+            let report = compare::alone(&read(only)?);
+            return Ok(Outcome { title: only.to_string(), compared: [String::new(), only.to_string()], report, downloaded: 0 });
+        }
+        let [old, new] = words[..] else { return Err("--files needs one or two files".into()) };
         let (a, b) = both(|| read(old), || read(new))?;
         if a.is_sdist != b.is_sdist {
             return Err("compare two .whl files or two .tar.gz files, not one of each".into());
@@ -198,6 +203,15 @@ fn run(args: &Args) -> Result<Outcome, String> {
     if project.status == "quarantined" {
         let report = Report { findings: vec![release::quarantined(&name)], ..Report::default() };
         return Ok(Outcome { title: name, compared: Default::default(), report, downloaded: client.downloaded() });
+    }
+    if let Some((version, file)) = project.pick_only(new).filter(|_| old.is_none()) {
+        let (report, _) = check::inspect_alone(&client, &project, &file)?;
+        return Ok(Outcome {
+            title: format!("{name} {version}, checked by itself because there's no earlier version ({})", file.filename),
+            compared: [String::new(), file.filename],
+            report,
+            downloaded: client.downloaded(),
+        });
     }
     let (old, new) = project.pick(old, new).map_err(|e| format!("{name}: {e}"))?;
     let (old_file, new_file) = pypi::matching_pair(&old, &new)?;
@@ -248,10 +262,11 @@ fn show(o: &Outcome, seconds: f64) {
             }
         }
     }
-    out += match o.report.worst() {
-        Level::Info => "\nNothing suspicious found. That isn't a guarantee it's safe.\n",
-        Level::Warning => "\nWorth a look before you update.\n",
-        Level::Danger => "\nDon't install this until you know why it changed.\n",
+    out += match (o.report.worst(), o.compared[0].is_empty()) {
+        (Level::Info, _) => "\nNothing suspicious found. That isn't a guarantee it's safe.\n",
+        (Level::Warning, _) => "\nWorth a look before you install it.\n",
+        (Level::Danger, false) => "\nDon't install this until you know why it changed.\n",
+        (Level::Danger, true) => "\nDon't install this unless you know what it is.\n",
     };
     let downloaded = match o.downloaded {
         0 => "nothing".to_string(),

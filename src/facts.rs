@@ -310,6 +310,16 @@ fn walk(src: &str, outer_line: Option<u32>, nesting: u8, facts: &mut Vec<Fact>) 
     if t.iter().any(|t| t.tok == Tok::TooDeep) {
         facts.push(too_much("too many f-strings inside each other"));
     }
+    // a, ____, _____ = row only skips values, so those names have to be used for something
+    let used = |i: usize| {
+        !name(&t, i).unwrap_or_default().starts_with("__") || boundary(t.get(i + 1)) || ['(', ')', '.', '[', '+'].iter().any(|c| op(&t, i + 1, *c))
+            || (i > 0 && matches!(name(&t, i - 1), Some("def" | "class" | "as")))
+    };
+    let found: Vec<usize> = (0..t.len()).filter(|i| name(&t, *i).is_some_and(is_unreadable)).collect();
+    let unreadable: HashSet<&str> = found.iter().filter_map(|i| name(&t, *i)).collect();
+    if unreadable.len() >= 3 && found.iter().any(|i| used(*i)) {
+        facts.push(too_much("names that can't be told apart, like ____ and _____"));
+    }
     let mut escaped: HashSet<&str> = HashSet::new();
     let (mut methods, mut forced, mut unwrapped) = (Vec::new(), HashSet::new(), Vec::new());
     for (i, imported_here) in in_import.iter().enumerate() {
@@ -377,7 +387,7 @@ fn walk(src: &str, outer_line: Option<u32>, nesting: u8, facts: &mut Vec<Fact>) 
                 unwrapped.push((text, line_of(i)));
             }
         }
-        if plain == "__import__" && full == "exec" {
+        if is_importer(&plain) && op(&t, after, '(') && (full == plain || full == "exec") {
             if reader.hides_module(next) {
                 facts.push(reader.fact(PIECES, next, next + 1, line_of(i)));
             }
@@ -385,6 +395,10 @@ fn walk(src: &str, outer_line: Option<u32>, nesting: u8, facts: &mut Vec<Fact>) 
             reader.judge(&full, next, split, line_of(i), facts);
         }
         called(&full, line_of(i), facts);
+        if plain == "eval" && full != plain {
+            called(&plain, line_of(i), facts);
+            imported(&full, line_of(i), facts);
+        }
     }
     for i in methods {
         let word = name(&t, i).unwrap_or_default();
@@ -437,6 +451,13 @@ fn walk(src: &str, outer_line: Option<u32>, nesting: u8, facts: &mut Vec<Fact>) 
     if names_pth && import_line {
         facts.push(Fact { kind: Kind::Persistence, detail: ".pth file".into(), line: line_of(0) });
     }
+}
+
+// nobody picks names like _____, lIIlIl or O0OO0O by hand
+fn is_unreadable(name: &str) -> bool {
+    let only = |set: &str| name.chars().all(|c| set.contains(c));
+    let all_of = |set: &str| set.chars().all(|c| name.contains(c));
+    (name.len() >= 4 && only("_")) || (name.len() >= 8 && ((only("Il1_") && all_of("Il")) || (only("O0o_") && all_of("O0"))))
 }
 
 // a later import under the same name can't hide an earlier, risky one
@@ -563,7 +584,14 @@ fn text(s: &str, line: u32, has_network: bool, facts: &mut Vec<Fact>) {
     let lower = s.to_ascii_lowercase().replace('\\', "/");
     // written backwards and turned around when it runs
     let backwards: String = lower.chars().rev().collect();
-    let mentions = |place: &str| contains_whole(&lower, place) || contains_whole(&backwards, place);
+    // "login data" is also ordinary English, so that one has to look like a file
+    let is_file = |text: &str| text.match_indices("login data").any(|(at, found)| {
+        let rest = &text[at + found.len()..];
+        (at == 0 || text[..at].ends_with('/')) && (rest.is_empty() || rest.starts_with(['/', '.', '-']) || rest.starts_with(" for account"))
+    });
+    let mentions = |place: &str| {
+        if place == "login data" { is_file(&lower) || is_file(&backwards) } else { contains_whole(&lower, place) || contains_whole(&backwards, place) }
+    };
     let mut push = |kind, detail: &str| facts.push(Fact { kind, detail: detail.to_string(), line });
     for (place, plain) in SECRET_PLACES {
         if mentions(place) {
@@ -682,6 +710,12 @@ mod tests {
         let blob = "aGVsbG8gd29ybGQhIFRoaXMgaXMgZmluZQ".repeat(4);
         for (src, message) in [
             ("import base64\nexec(base64.b64decode(x))", UNPACKS),
+            ("run = eval('exec')\nrun(s[::-1])", UNPACKS),
+            ("eval('exec')(s[::-1])", UNPACKS),
+            ("load = eval('__import__')\nb = load('base64')\neval(b.b64decode(x))", UNPACKS),
+            ("import importlib, base64\nn = base64.b64decode(x).decode()\nimportlib.import_module(n)", PIECES),
+            ("exec(open(path).read())", UNCLEAR),
+            ("with open(path) as f:\n    code = f.read()\nexec(compile(code, path, 'exec'), scope)", UNCLEAR),
             ("def run(c): exec(c)\nrun(s[::-1])", UNPACKS),
             ("def run(c):\n    return eval(c, {})\ndef go(d):\n    run(d)\ngo(s[::-1])", UNPACKS),
             ("run = lambda c: exec(c)\nrun(s[::-1])", UNPACKS),
@@ -757,6 +791,9 @@ mod tests {
             "def run(c, env=None):\n    print(c)\n    exec(code, env)\nrun(s[::-1])",
             "exec(open(os.path.join(os.path.dirname(__file__), 'version.py')).read())",
             "import runpy\nrunpy.run_path('pkg/version.py')",
+            "path = os.path.join(here, 'pkg', '_version.py')\nwith open(path) as f:\n    exec(f.read(), scope)",
+            "import importlib\nimportlib.import_module(name)\nimportlib.import_module('.' + name, __name__)",
+            "x = eval('a + b')\ny = eval('size')\nprint(open(y).read())",
             "x = a[1:2, 3:4]\ny = [lambda: 1, lambda: 2]\neval(z)",
             "parser = argparse.ArgumentParser(description=__doc__)\neval(expression)",
             "with open('a/version.py') as f:\n    exec(f.read(), about)\nwith open('README.md') as f:\n    readme = f.read()",
@@ -825,6 +862,13 @@ mod tests {
         assert!(has("from .tests import helper", Kind::Tests) && has("import conftest", Kind::Tests) && !has("import unittest, doctest", Kind::Tests));
         assert!(has("_\u{FF3F}import_\u{FF3F}('os')", Kind::HiddenText));
         assert!(has("exec(\"exec(\\\"exec('import os')\\\")\")", Kind::HiddenText));
+        assert!(has("____ = 1\n_____ = 2\n______ = ____ + _____", Kind::HiddenText) && has("lIIlIlIl = lIlIlIIl = lllIIIll = 1", Kind::HiddenText));
+        assert!(!has("name, _, __, ___, ____, _____, ______ = row\nfor ____, _____, ______ in rows: pass", Kind::HiddenText));
+        assert!(!has("raise ValueError('Invalid login data, try again')", Kind::Secret) && has("p = 'Default/Login Data For Account'", Kind::Secret));
+        for src in ["eval('__import__')('os').system('x')", "import os as o\neval('o.system')('x')", "q = eval('os')\nq.system('x')"] {
+            assert!(has(src, Kind::Process) && has(src, Kind::DynamicCode), "{src}");
+        }
+        assert!(!has("_ = __ = ___ = 1\n____ = 2\nOOO = 1\nIllinois = 2", Kind::HiddenText));
         assert!(has("u.GetAsyncKeyState(1)", Kind::Spy) && has("root.clipboard_get()", Kind::Spy) && has("import pyscreeze", Kind::Spy));
         assert!(has("import ctypes\nf = ctypes.CFUNCTYPE(None)(address)", Kind::Native) && has("import _ctypes\n_ctypes.dlopen(p)", Kind::Native));
         // ordinary code that looks a bit like the above

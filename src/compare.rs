@@ -1,4 +1,5 @@
 use crate::facts::{Fact, Kind, CLOUD_LOGIN};
+use crate::hidden::UNCLEAR;
 use crate::package::{FileSummary, Summary};
 use serde::Serialize;
 use std::collections::{BTreeMap, HashSet};
@@ -99,6 +100,15 @@ const STARTUP_MODULES: &[&str] = &["sitecustomize", "usercustomize"];
 const LOADED_AT_STARTUP: &[&str] = &["_virtualenv", "_distutils_hack", "pywin32_bootstrap", "apport_python_hook"];
 const STARTS: &str = "New code runs every time Python starts, even if you never use this package.";
 
+// who owns the ones that are named differently on PyPI
+const OWNERS: &[(&str, &[&str])] = &[
+    ("yaml", &["pyyaml"]), ("jwt", &["pyjwt"]), ("dateutil", &["python_dateutil"]), ("pil", &["pillow"]), ("sklearn", &["scikit_learn"]),
+    ("bs4", &["beautifulsoup4"]), ("git", &["gitpython"]), ("dotenv", &["python_dotenv"]), ("attr", &["attrs"]),
+    ("pkg_resources", &["setuptools"]), ("distutils", &["setuptools"]), ("nacl", &["pynacl"]), ("grpc", &["grpcio"]),
+    ("websocket", &["websocket_client"]), ("_pytest", &["pytest"]), ("psycopg2", &["psycopg2_binary"]),
+    ("tensorflow", &["tensorflow_cpu", "tensorflow_intel", "tensorflow_macos"]),
+];
+
 // the folders and modules a wheel puts next to everyone else's
 fn top_level(summary: &Summary) -> HashSet<String> {
     let names = summary.files.keys().filter_map(|path| {
@@ -123,6 +133,7 @@ fn other_packages(old: &Summary, new: &Summary, report: &mut Report) {
     let fold = |name: &str| name.to_ascii_lowercase().replace(['-', '.'], "_");
     // its own name is its own to use
     let mut added: Vec<String> = top_level(new).into_iter().filter(|name| !had.contains(name) && fold(name) != fold(&new.name)).collect();
+    added.retain(|name| !OWNERS.iter().any(|(module, owners)| *module == fold(name) && owners.contains(&fold(&new.name).as_str())));
     added.sort();
     let (known, other): (Vec<String>, Vec<String>) = added.into_iter().partition(|name| WELL_KNOWN.contains(&name.to_ascii_lowercase().as_str()));
     for name in known {
@@ -139,7 +150,9 @@ fn commands(old: &Summary, new: &Summary, report: &mut Report) {
         let name = [".exe", ".cmd", ".bat", ".com", ".ps1", ".sh", ".fish", ".csh", ".py"].iter().find_map(|end| lower.strip_suffix(end)).unwrap_or(&lower);
         // pip3 and python3.12 are the same commands
         let name = name.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.');
-        if COMMON_COMMANDS.contains(&name) {
+        // uv may add uv
+        let own = new.name == name || [("uv", "uvx"), ("awscli", "aws"), ("azure-cli", "az")].contains(&(new.name.as_str(), name));
+        if COMMON_COMMANDS.contains(&name) && !own {
             report.add(Level::Warning, format!("It adds a command called {command}, which could run in place of the real one."), vec![]);
         }
     }
@@ -173,6 +186,7 @@ pub fn compare(old: &Summary, new: &Summary) -> Report {
         let before = old.files.get(path);
         match before {
             Some(b) if b.hash == file.hash => continue,
+            _ if path.contains("!/") => {}
             Some(_) => report.files_changed += 1,
             None => report.files_added += 1,
         }
@@ -234,7 +248,7 @@ pub fn compare(old: &Summary, new: &Summary) -> Report {
             ),
             Kind::Archive => report.add(
                 unless_tests(places, lenient),
-                "New code loads more code from inside an archive, which this tool can't see into.",
+                "New code loads more code from inside an archive, which this tool may not be able to see into.",
                 places.clone(),
             ),
             Kind::Background => report.add(
@@ -355,21 +369,44 @@ pub fn compare(old: &Summary, new: &Summary) -> Report {
     report
 }
 
-// for packages with no earlier version
+// for packages with no earlier version. All of it is new, so this keeps only what ordinary packages hardly ever do
 pub fn alone(new: &Summary) -> Report {
-    let mut report = Report::default();
-    if new.ambiguous {
-        same_file_twice(&mut report);
-    }
-    web_links(&Summary::default(), new, &mut report);
-    commands(&Summary::default(), new, &mut report);
-    let disguised: Vec<String> = new.files.iter().filter(|(_, f)| f.disguised).map(|(p, _)| p.clone()).collect();
-    if !disguised.is_empty() {
-        report.add(Level::Danger, DISGUISED, disguised);
+    let nothing = Summary { is_sdist: new.is_sdist, name: new.name.clone(), ..Summary::default() };
+    let mut report = compare(&nothing, new);
+    report.findings.retain(|f| UNUSUAL.iter().any(|start| f.message.starts_with(start)));
+    for f in &mut report.findings {
+        for (from, to) in [("New code ", "Its code "), ("can now", "can"), ("It now ", "It "), (" The old version didn't.", "")] {
+            f.message = f.message.replace(from, to);
+        }
+        // some good packages need this, and there's no older version to show if it's normal here
+        if f.message == STARTS.replace("New code ", "Its code ") {
+            f.level = Level::Warning;
+        }
+        // with no older version, these alone don't say much
+        let is_odd = ["text-direction", "look-alike", "unusual text encoding"].iter().any(|what| f.message.contains(what));
+        let offline = f.message.starts_with("Code that runs when you import it") && {
+            let path = f.places.first().and_then(|p| p.rsplit_once(':')).map_or("", |(path, _)| path);
+            !new.files.get(path).is_some_and(|file| has(file, Kind::Network))
+        };
+        if is_odd || offline {
+            f.level = Level::Warning;
+        }
+        // about 1 in 700 good packages do this, but it's the most common way for bad ones to start
+        if f.message.starts_with("The install script") {
+            f.level = Level::Danger;
+        }
     }
     report
 }
 
+const UNUSUAL: &[&str] = &[
+    "New code unpacks", "New code downloads", "New code runs", "New code spells", "New code starts a", "New code comes with",
+    "New code hides", "New code can put", "New code can let", "New code reads all", "New code uses ", "Some files couldn't", "New code refers to your browser",
+    "New code refers to your crypto", "Code that runs when you import it can now go online", "The install script can now go online",
+    "The install script can now use the internet",
+    "The download lists", "Installing it downloads", "It adds a command", "It now installs its own", "It makes Python look",
+    "It hides a program", "A file that runs",
+];
 const DISGUISED: &str = "It hides a program or code behind a file that claims to be something else.";
 
 fn same_file_twice(report: &mut Report) {
@@ -471,7 +508,7 @@ fn hidden(old: &Summary, new: &Summary, changed: &[Changed], lenient: bool, repo
                 continue;
             }
             let message = message(detail);
-            let level = if c.test || messages.contains(&message) { Level::Warning } else { Level::Danger };
+            let level = if c.test || messages.contains(&message) || message == UNCLEAR { Level::Warning } else { Level::Danger };
             let entry = found.entry(message).or_insert((level, Vec::new()));
             entry.0 = entry.0.max(level);
             entry.1.push(c.at(f));
@@ -491,7 +528,12 @@ fn startup(old: &Summary, new: &Summary, changed: &[Changed], report: &mut Repor
         if new_lines || is_customize(c.path) || loaded {
             report.add(Level::Danger, STARTS, vec![c.path.to_string()]);
         }
-        for line in c.file.paths.iter().filter(|l| !old_lines.contains(l)) {
+        // Python only reads the ones directly in its package folder. AI models are often called .pth too
+        let place = c.path.strip_prefix("data/purelib/").or_else(|| c.path.strip_prefix("data/platlib/")).unwrap_or(c.path);
+        let nested = place.contains('/');
+        let is_text = !c.file.paths.iter().any(|l| l.contains(|c: char| c.is_control() || c == '\u{fffd}'));
+        let lines = c.file.paths.iter().filter(|l| !old_lines.contains(l) && (!nested || (new.is_sdist && is_text)));
+        let worst = lines.map(|line| {
             let folder = line.replace('\\', "/");
             let folder = folder.trim_start_matches("./").trim_end_matches('/');
             let lower = folder.to_ascii_lowercase();
@@ -508,6 +550,9 @@ fn startup(old: &Summary, new: &Summary, changed: &[Changed], report: &mut Repor
             } else {
                 (Level::Warning, format!("It makes Python look for code in one more folder every time it starts ({line})."))
             };
+            (level, message)
+        }).max_by_key(|(level, _)| *level);
+        if let Some((level, message)) = worst {
             report.add(level, message, vec![c.path.to_string()]);
         }
     }
@@ -534,6 +579,9 @@ fn install_script(c: &Changed, report: &mut Report) {
         if let (Some(f), false) = (c.gained(kind), c.before.is_some_and(|b| has(b, kind))) {
             report.add(Level::Warning, format!("The install script can now {what}."), vec![c.at(f)]);
         }
+    }
+    if has(c.file, Kind::Process) && has(c.file, Kind::Network) && !c.before.is_some_and(|b| has(b, Kind::Process) || has(b, Kind::Network)) {
+        report.add(Level::Danger, "The install script can now go online and start programs.", vec![c.path.to_string()]);
     }
 }
 
@@ -579,9 +627,13 @@ fn unreadable(old: &Summary, changed: &[Changed], report: &mut Report) {
     if !unread_startup.is_empty() {
         report.add(Level::Danger, "A file that runs every time Python starts is too large to check.", unread_startup);
     }
-    let unread = paths(&|c| c.file.unread && !runs_at_startup(c.path));
-    if !unread.is_empty() {
-        report.add(Level::Warning, "Some code files are too large to check.", unread);
+    let is_code = |c: &Changed| [".py", ".pyw", ".pyx", ".zip", ".whl", ".egg", ".pyz"].iter().any(|end| c.path.to_ascii_lowercase().ends_with(end));
+    let unread = |code: bool| paths(&|c| c.file.unread && !runs_at_startup(c.path) && (is_code(c) && !c.test) == code);
+    if !unread(true).is_empty() {
+        report.add(Level::Warning, "Some files couldn't be checked, because they're too large or locked.", unread(true));
+    }
+    if !unread(false).is_empty() {
+        report.add(Level::Info, "Some data files are too large to check.", unread(false));
     }
 }
 
@@ -658,6 +710,9 @@ mod tests {
         new.commands = vec!["git".into(), "a-tool".into()];
         assert_eq!(compare(&package(&[PLAIN]), &new).worst(), Level::Warning);
         assert_eq!(alone(&new).worst(), Level::Warning);
+        new.name = "git".into();
+        assert_eq!(alone(&new).worst(), Level::Info);
+        new.name.clear();
         assert_eq!(compare(&new, &new).worst(), Level::Info);
         new.commands = vec!["a-tool".into()];
         assert_eq!(compare(&package(&[PLAIN]), &new).worst(), Level::Info);
@@ -692,6 +747,18 @@ mod tests {
         assert_eq!(compare(&package(&[PLAIN]), &nested).findings[0].message, STARTS);
         // even with the same contents as a file it already had
         assert_eq!(worst(&[PLAIN, ("a/b.py", "x = 1")], &[PLAIN, ("a/b.py", "x = 1"), ("_virtualenv.py", "x = 1")]), Level::Danger);
+        // an AI model, not a start-up file
+        let mut model = package(&[PLAIN, ("a/model.pth", "")]);
+        let file = model.files.get_mut("a/model.pth").unwrap();
+        file.startup_lines.clear();
+        file.paths = vec!["q\u{1}X".into(), "OrderedDict".into(), "../x".into()];
+        assert!(compare(&package(&[PLAIN]), &model).findings.is_empty());
+        model.is_sdist = true;
+        let mut old = package(&[PLAIN]);
+        old.is_sdist = true;
+        assert!(compare(&old, &model).findings.is_empty());
+        model.files.get_mut("a/model.pth").unwrap().paths.remove(0);
+        assert_eq!(compare(&old, &model).findings.len(), 1);
         for path in ["_virtualenv.py", "_distutils_hack/__init__.py", "sitecustomize.cpython-314-x86_64-linux-gnu.so", "usercustomize.pyd", "apport_python_hook.py"] {
             assert_eq!(worst(&[PLAIN, ("a/x.so", "1")], &[PLAIN, ("a/x.so", "1"), (path, "x = 1")]), Level::Danger, "{path}");
         }
@@ -770,10 +837,34 @@ mod tests {
     }
 
     #[test]
+    fn checks_packages_without_an_older_version() {
+        let level = |files: &[(&str, &str)]| alone(&package(files)).worst();
+        assert_eq!(level(&[PLAIN, ("a/x.py", "import requests, os\nos.system('x')\nrequests.get('https://a.invalid')")]), Level::Info);
+        assert_eq!(level(&[PLAIN, ("a/x.py", "p = '~/.ssh/config'")]), Level::Info);
+        assert_eq!(level(&[PLAIN, ("setup.py", "import urllib.request, os\nos.system('x')")]), Level::Danger);
+        assert_eq!(level(&[PLAIN, ("setup.py", "import requests")]), Level::Danger);
+        assert_eq!(level(&[PLAIN, ("setup.py", "import os\nos.system('x')")]), Level::Info);
+        assert_eq!(level(&[PLAIN, ("a/x.py", "exec(s[::-1])")]), Level::Danger);
+        assert_eq!(level(&[PLAIN, ("a.pth", "import a")]), Level::Warning);
+        // saying nothing would be wrong when it had to give up
+        assert_eq!(level(&[("a/x.py", &format!("y = {}{}\nexec(s[::-1])", "[".repeat(201), "]".repeat(201)))]), Level::Danger);
+        let init = "import subprocess\nHELP = 'See https://a.invalid/docs'\ndef v(): return subprocess.run(['git'])";
+        assert_eq!(level(&[("a/__init__.py", init)]), Level::Warning);
+        assert_eq!(level(&[("a/__init__.py", &format!("import requests\n{init}"))]), Level::Danger);
+        let mut yaml = package(&[("yaml/__init__.py", "")]);
+        assert_eq!(alone(&yaml).worst(), Level::Warning);
+        yaml.name = "pyyaml".into();
+        assert_eq!(alone(&yaml).worst(), Level::Info);
+        let report = alone(&package(&[PLAIN, ("a/x.py", "p = 'Default/Login Data'")]));
+        assert_eq!(report.findings[0].message, "Its code refers to your browser's saved passwords.");
+    }
+
+    #[test]
     fn warns_about_new_abilities() {
         assert_eq!(worst(&[PLAIN], &[PLAIN, ("a/n.py", "import socket")]), Level::Warning);
         assert_eq!(worst(&[PLAIN], &[PLAIN, ("a/p.py", "import os\nos.system('x')")]), Level::Warning);
         assert_eq!(worst(&[PLAIN], &[PLAIN, ("a/_x.pyd", "")]), Level::Warning);
+        assert_eq!(worst(&[("setup.py", "x = 1")], &[("setup.py", "import socket, os\nos.system('x')")]), Level::Danger);
         assert_eq!(worst(&[("setup.py", "import socket")], &[("setup.py", "import socket, os\nos.system('x')")]), Level::Warning);
     }
 }

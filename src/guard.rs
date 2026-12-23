@@ -1,6 +1,6 @@
 use crate::always::{block_file, notify};
-use crate::check::{inspect, now};
-use crate::compare::{alone, Finding, Level, Report};
+use crate::check::{inspect, inspect_alone, now};
+use crate::compare::{Finding, Level, Report};
 use crate::pypi::{artifact, cache_dir, load, matching_old, normalize_name, save, supported, Artifact, Client, Project};
 use crate::release::quarantined;
 use crate::server::{serve, Reply, Request};
@@ -290,9 +290,8 @@ impl Guard {
         };
         let Some((old_version, old)) = earlier.iter().find_map(|r| Some((&r.version, matching_old(r, new, trusted)?))) else {
             let why = if earlier.is_empty() { "there's no earlier version to compare it with" } else { "there's no matching version over a week old to compare it with" };
-            return match self.client.summary(new) {
-                Ok((summary, bytes)) => {
-                    let report = alone(&summary);
+            return match inspect_alone(&self.client, project, new) {
+                Ok((report, bytes)) => {
                     let fine = report.worst() == Level::Info;
                     (if fine { Outcome::NotComparable(why.into()) } else { Outcome::Checked(report) }, None, bytes)
                 }

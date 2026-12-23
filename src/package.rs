@@ -10,6 +10,9 @@ const MAX_UNPACKED: u64 = 4 << 30;
 const MAX_TEXT: usize = 10 << 20;
 const MAX_ALL_TEXT: usize = 200 << 20;
 const BIG_TEXT: usize = 512 << 10;
+// archives and saved objects inside a package, each and all together
+const MAX_DATA: usize = 32 << 20;
+const MAX_ALL_DATA: usize = 64 << 20;
 
 // big files use a lot of memory, so only one is read at a time
 static ONE_BIG_FILE: Mutex<()> = Mutex::new(());
@@ -57,7 +60,7 @@ pub fn hex(bytes: &[u8]) -> String {
 }
 
 pub fn summarize(filename: &str, bytes: &[u8]) -> Result<Summary, String> {
-    let mut reader = Reader { budget: MAX_UNPACKED, summary: Summary::default(), texts: Vec::new(), kept: 0, links: Vec::new() };
+    let mut reader = Reader { budget: MAX_UNPACKED, summary: Summary::default(), texts: Vec::new(), kept: 0, pickles: 0, inside: Vec::new(), unpacked: 0, links: Vec::new() };
     if filename.ends_with(".whl") {
         reader.wheel(bytes)?;
     } else if filename.ends_with(".tar.gz") || filename.ends_with(".tgz") {
@@ -76,6 +79,10 @@ struct Reader {
     summary: Summary,
     texts: Vec<(String, Vec<u8>)>,
     kept: usize,
+    pickles: usize,
+    // files found in archives: the archive, the name in it, and the contents
+    inside: Vec<(String, String, Vec<u8>)>,
+    unpacked: usize,
     links: Vec<(String, String)>,
 }
 
@@ -155,7 +162,9 @@ impl Reader {
         let windows: String = path.split('/').map(|part| part.split(':').next().unwrap_or_default().trim_end_matches(['.', ' '])).collect::<Vec<_>>().join("/");
         let lower = windows.to_ascii_lowercase();
         let renamed = windows != path && (wanted(&windows) || [".pyc", ".pyd", ".dll", ".exe", ".so"].iter().any(|end| lower.ends_with(end)));
-        let keep = wanted(&path) || renamed || is_python_script(&start);
+        let keep = keep_as_text(&path, &start, renamed);
+        let archive = !keep_as_text(&path, &start, renamed) && (is_archive(&start) || named_archive(&path));
+        let mut data = !keep && (archive || is_pickle(&path, &start));
         let mut hasher = Sha256::new();
         let mut text = Vec::new();
         let mut file = FileSummary::default();
@@ -171,6 +180,13 @@ impl Reader {
             if keep && !file.unread {
                 text.extend_from_slice(&buffer[..n]);
                 file.unread = text.len() > MAX_TEXT;
+            } else if data {
+                text.extend_from_slice(&buffer[..n]);
+                data = text.len() <= MAX_DATA && (archive || self.pickles + text.len() <= MAX_ALL_DATA);
+                if !data {
+                    text = Vec::new();
+                    file.unread = true;
+                }
             }
         }
         file.hash = hex(&hasher.finalize());
@@ -182,6 +198,11 @@ impl Reader {
                 return Err("it has too much code to check".into());
             }
             self.texts.push((path.clone(), text));
+        } else if archive && data {
+            file.unread = self.look_inside(&path, "", &text, 1).is_none();
+        } else if data {
+            self.pickles += text.len();
+            self.texts.push((path.clone(), text));
         }
         if self.summary.files.insert(path, file).is_some() {
             self.summary.ambiguous = true;
@@ -189,7 +210,62 @@ impl Reader {
         Ok(())
     }
 
+    // None if there's something in it that can't be read
+    fn look_inside(&mut self, path: &str, folder: &str, bytes: &[u8], deeper: u8) -> Option<()> {
+        // Python can't open a damaged one either
+        let Ok(mut zip) = zip::ZipArchive::new(Cursor::new(bytes)) else { return Some(()) };
+        let names: Vec<String> = (0..zip.len()).filter_map(|i| zip.name_for_index(i)?.ok().map(|n| n.into_owned())).collect();
+        let sources: HashSet<&str> = names.iter().filter_map(|n| n.strip_suffix(".py")).collect();
+        for (i, name) in names.iter().enumerate() {
+            let lower = name.to_ascii_lowercase();
+            // compiled copies normally sit next to the code they came from
+            let alone = lower.ends_with(".pyc") && {
+                let plain = name.replace("__pycache__/", "");
+                let (folder, file) = plain.rsplit_once('/').map_or(("", plain.as_str()), |(folder, file)| (folder, file));
+                let stem = file.split('.').next().unwrap_or_default();
+                !sources.contains(if folder.is_empty() { stem.to_string() } else { format!("{folder}/{stem}") }.as_str())
+            };
+            if !(lower.ends_with(".py") || alone || is_pickle(name, &[]) || named_archive(name)) {
+                continue;
+            }
+            let room = MAX_TEXT.min(MAX_ALL_DATA.saturating_sub(self.unpacked));
+            let mut inner = Vec::new();
+            zip.by_index(i).ok()?.take(room as u64 + 1).read_to_end(&mut inner).ok()?;
+            if inner.len() > room {
+                return None;
+            }
+            self.unpacked += inner.len();
+            let name = format!("{folder}{name}");
+            if !named_archive(&name) {
+                self.inside.push((path.to_string(), name, inner));
+            } else if deeper > 0 {
+                self.look_inside(path, &format!("{name}!/"), &inner, deeper - 1)?;
+            } else {
+                return None;
+            }
+        }
+        Some(())
+    }
+
+    // every real file is already listed here, so nothing in an archive can take the place of one
+    fn name_inner_files(&mut self) {
+        for (archive, name, bytes) in std::mem::take(&mut self.inside) {
+            let mut path = format!("{}!/{name}", without_version(&archive));
+            if self.summary.files.contains_key(&path) {
+                path = format!("{archive}!/{name}");
+            }
+            while self.summary.files.contains_key(&path) {
+                path = path.replacen("!/", "!!/", 1);
+            }
+            self.summary.files.insert(path.clone(), FileSummary { hash: hex(&Sha256::digest(&bytes)), ..FileSummary::default() });
+            if !path.ends_with(".pyc") {
+                self.texts.push((path, bytes));
+            }
+        }
+    }
+
     fn finish(mut self) -> Summary {
+        self.name_inner_files();
         // biggest first, spread across cores
         self.texts.sort_by_key(|(_, text)| std::cmp::Reverse(text.len()));
         let cores = std::thread::available_parallelism().map_or(1, |n| n.get()).min(4).min(self.texts.len().max(1));
@@ -255,15 +331,23 @@ struct Extracted {
 }
 
 fn extract(path: &str, bytes: &[u8]) -> Extracted {
-    let (text, encoding) = decode(bytes);
     let mut out = Extracted::default();
+    if !path.ends_with(".py") {
+        if runs_when_loaded(bytes) {
+            out.facts.push(runs_commands(bytes));
+        }
+        if !wanted(path) && !is_python_script(bytes) && is_pickle(path, bytes) {
+            return out;
+        }
+    }
+    let (text, encoding) = decode(bytes);
     if path.ends_with(".pth") || path.ends_with(".start") {
         let lines = text.split(LINE_BREAKS).map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#'));
         // in a .pth file a line is either code to run or a folder to look for code in
         let (code, folders): (Vec<&str>, Vec<&str>) = lines.partition(|l| path.ends_with(".start") || l.starts_with("import ") || l.starts_with("import\t"));
         out.startup_lines = code.into_iter().map(str::to_string).collect();
         out.paths = folders.into_iter().map(str::to_string).collect();
-        out.facts = analyze(&out.startup_lines.join("\n"));
+        out.facts.extend(analyze(&out.startup_lines.join("\n")));
     } else if is_metadata(path) {
         let headers = text.split("\n\n").next().unwrap_or_default().replace("\n ", " ").replace("\n\t", " ");
         let header = |wanted: &str| {
@@ -284,7 +368,7 @@ fn extract(path: &str, bytes: &[u8]) -> Extracted {
         out.links = web_links(&text);
         out.commands = commands(path, &text);
     } else {
-        out.facts = analyze(&text);
+        out.facts.extend(analyze(&text));
         if path == "setup.py" {
             out.commands = setup_commands(&text);
         }
@@ -455,6 +539,93 @@ fn is_python_script(start: &[u8]) -> bool {
     first.starts_with(b"#!") && first.windows(6).any(|w| w == b"python")
 }
 
+// a zip, or a Python app, which is a zip after one line of text
+fn is_archive(bytes: &[u8]) -> bool {
+    let zip = b"PK\x03\x04";
+    bytes.starts_with(zip) || (bytes.starts_with(b"#!") && bytes[..bytes.len().min(512)].windows(4).any(|w| w == zip))
+}
+
+fn named_archive(path: &str) -> bool {
+    [".zip", ".whl", ".egg", ".pyz"].iter().any(|end| path.to_ascii_lowercase().ends_with(end))
+}
+
+fn keep_as_text(path: &str, start: &[u8], renamed: bool) -> bool {
+    wanted(path) || renamed || (is_python_script(start) && !is_archive(start))
+}
+
+// Python's way of saving objects, also used for AI models
+fn is_pickle(path: &str, start: &[u8]) -> bool {
+    let named = [".pkl", ".pickle", ".joblib"].iter().any(|end| path.to_ascii_lowercase().ends_with(end));
+    named || matches!(start, [0x80, 2..=5, ..])
+}
+
+const RUNNERS: [(&[&str], &[&str]); 5] = [
+    (&["os", "posix", "nt"], &["system", "popen", "execv", "execve", "execl", "execvp", "spawnv", "spawnl", "startfile"]),
+    (&["subprocess"], &["Popen", "run", "call", "check_call", "check_output", "getoutput", "getstatusoutput"]),
+    (&["builtins", "__builtin__"], &["exec", "eval", "compile", "__import__"]),
+    (&["runpy"], &["run_path", "run_module", "_run_code"]),
+    (&["pty"], &["spawn"]),
+];
+
+// loading a pickle can call any function it names
+fn runs_when_loaded(bytes: &[u8]) -> bool {
+    if !matches!(bytes, [0x80, 2..=5, ..] | [b'c' | b'(' | b'i', ..]) {
+        return false;
+    }
+    // the words that can end here, with where each one starts
+    let word = |end: usize, words: &[&str]| {
+        words.iter().find_map(|w| {
+            let start = end.checked_sub(w.len()).filter(|s| bytes[*s..end] == *w.as_bytes())?;
+            let short = start >= 2 && bytes[start - 2..start] == [0x8c, w.len() as u8];
+            let long = start >= 5 && bytes[start - 5] == b'X' && bytes[start - 4..start] == (w.len() as u32).to_le_bytes();
+            if short { Some(start - 2) } else { long.then(|| start - 5) }
+        })
+    };
+    // each may be followed by a note to remember it
+    let ends = |end: usize| {
+        let note = |size: usize, codes: &[u8]| end.checked_sub(size).filter(|at| codes.contains(&bytes[*at]));
+        [Some(end), note(1, &[0x94]), note(2, b"q"), note(5, b"r")].into_iter().flatten()
+    };
+    let remembered = |end: usize| (end >= 2 && bytes[end - 2] == b'h') || (end >= 5 && bytes[end - 5] == b'j');
+    let mentions = |words: &[&str]| (0..=bytes.len()).any(|end| word(end, words).is_some());
+    let mut known = [None; 5];
+    for at in 0..bytes.len() {
+        if bytes[at] == b'c' || bytes[at] == b'i' {
+            let line = |from: usize, words: &[&str]| words.iter().find_map(|w| {
+                let rest = bytes.get(from..)?.strip_prefix(w.as_bytes())?;
+                rest.starts_with(b"\n").then_some(from + w.len() + 1)
+            });
+            if RUNNERS.iter().any(|(modules, functions)| line(at + 1, modules).is_some_and(|next| line(next, functions).is_some())) {
+                return true;
+            }
+        }
+        if bytes[at] != 0x93 {
+            continue;
+        }
+        for (i, (modules, functions)) in RUNNERS.iter().enumerate() {
+            let Some(function) = ends(at).find_map(|end| word(end, functions)) else { continue };
+            let direct = ends(function).any(|end| word(end, modules).is_some());
+            if direct || (ends(function).any(remembered) && *known[i].get_or_insert_with(|| mentions(modules))) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn runs_commands(bytes: &[u8]) -> Fact {
+    Fact { kind: Kind::Hidden, detail: format!("{}#{}", crate::hidden::PICKLE, &hex(&Sha256::digest(bytes))[..8]), line: 1 }
+}
+
+// lib/pip-25.1-py3-none-any.whl becomes lib/pip.whl, so it's compared with the older one
+fn without_version(path: &str) -> String {
+    let (folder, file) = path.rsplit_once('/').map_or(("", path), |(folder, file)| (folder, file));
+    let end = file.rfind('.').unwrap_or(file.len());
+    let digit = file[..end].match_indices('-').find(|(at, _)| file[at + 1..].starts_with(|c: char| c.is_ascii_digit()));
+    let name = format!("{}{}", &file[..digit.map_or(end, |(at, _)| at)], &file[end..]);
+    if folder.is_empty() { name } else { format!("{folder}/{name}") }
+}
+
 fn is_program(start: &[u8]) -> bool {
     (start.starts_with(b"MZ") && start.contains(&0))
         || [b"\x7fELF", b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe"].iter().any(|magic| start.starts_with(*magic))
@@ -584,6 +755,68 @@ mod tests {
         assert!(s.files["d/core.py."].disguised && !s.files["d/core.py."].facts.is_empty() && !s.files["d/notes.txt."].disguised);
         assert_eq!(s.files["d.pth"].paths, ["d/_boot"]);
         assert!(s.files["d/blob.dat"].program && !s.files["d/blob.dat"].disguised);
+    }
+
+    #[test]
+    fn looks_inside_archives_and_saved_objects() {
+        let archive = |code: &str| wheel(&[("x/__init__.py", code), ("x/notes.txt", "import ssl")]);
+        let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        for (path, bytes) in [("d/__init__.py", b"".to_vec()), ("d/lib-1.2.zip", archive("import ssl")), ("d/lib-1.3.zip", archive("import os\nos.system('x')"))] {
+            zip.start_file(path, zip::write::SimpleFileOptions::default()).unwrap();
+            zip.write_all(&bytes).unwrap();
+        }
+        let s = summarize("d-1-py3-none-any.whl", &zip.finish().unwrap().into_inner()).unwrap();
+        // the second one keeps its full name, so neither can hide the other
+        let inner: Vec<_> = s.files.iter().filter(|(path, _)| path.contains("!/")).collect();
+        assert!(inner.len() == 2 && inner.iter().all(|(_, file)| file.facts.len() == 1), "{inner:?}");
+        assert!(!s.files.keys().any(|k| k.ends_with("notes.txt")));
+        assert_eq!(without_version("a/pip-25.1-py3-none-any.whl"), "a/pip.whl");
+
+        let facts = |path: &str, bytes: &[u8]| extract(path, bytes).facts.iter().filter(|f| f.kind == Kind::Hidden).count();
+        assert_eq!(facts("m.pkl", b"cposix\nsystem\n(S'x'\ntR."), 1);
+        assert_eq!(facts("m.bin", b"\x80\x04\x8c\x05posix\x94\x8c\x06system\x94\x93\x94."), 1);
+        assert_eq!(facts("m.bin", b"\x80\x04\x8c\x05numpy\x94\x8c\x06system\x94\x93\x94."), 0);
+        assert_eq!(facts("notes.txt", b"os\nsystem\n"), 0);
+        // a module name used again through its number, and words that only happen to be in the same file
+        assert_eq!(facts("m.bin", b"\x80\x04\x8c\x05posix\x94h\x00\x8c\x06system\x94\x93\x94."), 1);
+        assert_eq!(facts("m.pkl", b"\x80\x04}(\x8c\x02os\x94\x8c\x06system\x94\x8c\x08datetime\x94\x8c\x04date\x94\x93\x94u."), 0);
+        assert_eq!(facts("m.pkl", b"(lp0\nS'client\nsystem\n'\na."), 0);
+    }
+
+    fn package(files: &[(&str, Vec<u8>)]) -> Summary {
+        let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        for (path, bytes) in files {
+            zip.start_file(*path, zip::write::SimpleFileOptions::default()).unwrap();
+            zip.write_all(bytes).unwrap();
+        }
+        summarize("d-1-py3-none-any.whl", &zip.finish().unwrap().into_inner()).unwrap()
+    }
+
+    #[test]
+    fn archives_cannot_hide_files_or_use_up_the_computer() {
+        let bad = || wheel(&[("x.py", "import os\nos.system('x')")]);
+        let good = |size: usize| wheel(&[("x.py", &format!("# {}\ny = 1", "a".repeat(size)))]);
+        let caught = |s: &Summary| s.files.values().any(|f| f.facts.iter().any(|f| f.kind == Kind::Process));
+        for size in [1, 3000] {
+            assert!(caught(&package(&[("d/a-1.2.zip", bad()), ("d/a.zip", good(size))])));
+            assert!(caught(&package(&[("d/a.zip", good(size)), ("d/a-1.2.zip", bad())])));
+            assert!(caught(&package(&[("d/a.zip!/x.py", b"import os\nos.system('x')".to_vec()), ("d/a.zip", good(size))])));
+        }
+        // junk in front, one archive in another, and an app with a first line of text
+        assert!(caught(&package(&[("d/a.zip", [b"x".to_vec(), bad()].concat())])));
+        assert!(caught(&package(&[("d/app", [b"#!/usr/bin/python\n".to_vec(), bad()].concat())])));
+        let mut outer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        outer.start_file("b.zip", zip::write::SimpleFileOptions::default()).unwrap();
+        outer.write_all(&bad()).unwrap();
+        assert!(caught(&package(&[("d/a.zip", outer.finish().unwrap().into_inner())])));
+        assert!(package(&[("d/a.zip", wheel(&[("x.pyc", "1"), ("y.py", ""), ("__pycache__/y.cpython-313.pyc", "2")]))]).files.contains_key("d/a.zip!/x.pyc"));
+        // too much to unpack is said, not skipped
+        let huge = "x=1\n".repeat(9 << 18);
+        let bombs: Vec<(String, Vec<u8>)> = (0..12).map(|n| (format!("d/{n}.zip"), wheel(&[("a.py", &huge)]))).collect();
+        let bombs: Vec<(&str, Vec<u8>)> = bombs.iter().map(|(n, b)| (n.as_str(), b.clone())).collect();
+        let s = package(&bombs);
+        assert!(s.files.values().any(|f| f.unread) && s.files.keys().filter(|k| k.contains("!/")).count() <= 7);
+        assert!(!package(&[("d/a.zip", b"PK\x03\x04".to_vec()), ("d/b.zip", bad()[..60].to_vec())]).files.values().any(|f| f.unread));
     }
 
     #[test]

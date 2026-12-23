@@ -1,6 +1,6 @@
 [package]
 name = "pipsure"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Checks what changed in a Python package before you install it, and warns you if it looks dangerous"
 license = "MIT"

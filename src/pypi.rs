@@ -11,7 +11,7 @@ use std::time::Duration;
 const FILE_HOST: &str = "https://files.pythonhosted.org/";
 const PROOF_HOST: &str = "https://pypi.org/integrity/";
 const MAX_INDEX: u64 = 100 << 20;
-const CACHE_FORMAT: u32 = 8;
+const CACHE_FORMAT: u32 = 9;
 const LATE: i64 = 7 * 86_400;
 
 #[derive(Debug, Clone, Default)]
@@ -206,6 +206,23 @@ impl Project {
         Ok((old.clone(), new.clone()))
     }
 
+    // for a package with no earlier version
+    pub fn pick_only(&self, new: Option<&str>) -> Option<(String, Artifact)> {
+        let release = match new {
+            Some(text) => {
+                let wanted = Version::parse(text)?;
+                self.releases.iter().find(|r| Version::parse(&r.version).as_ref() == Some(&wanted))?
+            }
+            None => self.earlier(None).first().copied()?,
+        };
+        if !self.earlier(Version::parse(&release.version).as_ref()).is_empty() {
+            return None;
+        }
+        let files = release.artifacts.iter().filter(|a| supported(&a.filename));
+        let file = files.min_by_key(|a| (-wheel_tag(&a.filename).map_or(0, |tag| score(&tag)), a.size))?;
+        Some((release.version.clone(), file.clone()))
+    }
+
     // newest first, finished versions before test versions
     pub fn earlier(&self, before: Option<&Version>) -> Vec<&Release> {
         let list = |withdrawn: bool| -> Vec<&Release> {
@@ -343,7 +360,8 @@ pub fn matching_old<'a>(old: &'a Release, new: &Artifact, trusted: impl Fn(&Arti
     })
 }
 
-pub fn matching_pair(old: &Release, new: &Release) -> Result<(Artifact, Artifact), String> {
+// how well a file fits this computer
+fn score(tag: &str) -> i32 {
     let here = match (cfg!(windows), cfg!(target_os = "macos"), cfg!(target_arch = "aarch64")) {
         (true, _, true) => ("win", "arm64"),
         (true, _, false) => ("win", "amd64"),
@@ -352,15 +370,16 @@ pub fn matching_pair(old: &Release, new: &Release) -> Result<(Artifact, Artifact
         (_, _, true) => ("linux", "aarch64"),
         (_, _, false) => ("linux", "x86_64"),
     };
-    let score = |tag: &str| {
-        if tag.ends_with("none-any") {
-            3
-        } else if tag.contains(here.0) && tag.contains(here.1) {
-            2
-        } else {
-            1
-        }
-    };
+    if tag.ends_with("none-any") {
+        3
+    } else if tag.contains(here.0) && tag.contains(here.1) {
+        2
+    } else {
+        1
+    }
+}
+
+pub fn matching_pair(old: &Release, new: &Release) -> Result<(Artifact, Artifact), String> {
     let mut pairs: Vec<(i32, &Artifact, &Artifact)> = Vec::new();
     for n in new.artifacts.iter().filter(|a| supported(&a.filename)) {
         for o in old.artifacts.iter().filter(|a| supported(&a.filename)) {
