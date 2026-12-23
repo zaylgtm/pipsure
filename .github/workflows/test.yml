@@ -1,0 +1,65 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Mac time is expensive on a private repository, so there it only runs when started by hand
+        os: ${{ fromJSON(github.event.repository.private && github.event_name != 'workflow_dispatch' && '["windows-latest","ubuntu-latest"]' || '["windows-latest","ubuntu-latest","macos-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup component add clippy
+      - run: cargo clippy --locked --all-targets
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: cargo run --release --locked -- check six
+  always-on:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event.repository.private && github.event_name != 'workflow_dispatch' && '["windows-latest","ubuntu-latest"]' || '["windows-latest","ubuntu-latest","macos-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo build --release --locked
+      - if: runner.os == 'Linux'
+        run: |
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+      - run: |
+          "$(command -v python || command -v python3)" -m venv ../env
+          source ../env/bin/activate 2>/dev/null || source ../env/Scripts/activate
+          # has to finish even when something is reading its output
+          said=$(./target/release/pipsure on)
+          echo "$said"
+          ./target/release/pipsure status
+          python -m pip install --no-cache-dir six | tee log
+          grep 127.0.0.1:38383 log
+      - name: it starts again after a crash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='pipsure.exe' and CommandLine like '%service worker%'\" | ForEach-Object { Stop-Process -Force -Id \$_.ProcessId }"
+            reg query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' //v pipsure
+          else
+            pkill -9 -f 'pipsure service'
+          fi
+          sleep 15
+          ./target/release/pipsure status
+      - run: |
+          ./target/release/pipsure off
+          ! ./target/release/pipsure status
